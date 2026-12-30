@@ -1,0 +1,2 @@
+runtime/** text eol=lf
+sites/*/runtime/** text eol=lf
