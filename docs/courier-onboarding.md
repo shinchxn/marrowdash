@@ -14,8 +14,8 @@ Any independent static website can join the MarrowDash Order-Envelope ecosystem 
 
 ## Step 2: Implement Your Pure Domain & 4 Bridge Actions (~25 min)
 Expose the exact 4 canonical bridge actions in `your-courier/bridge/bridge-actions.js`:
-1. `get_delivery_quote` (`effect: "read"`, `availability: "bridge"`): Fold zone coverage check (`OUT_OF_ZONE`) and pricing into this single read so callers stay within the `L6` 1-call-per-peer-per-message budget. Return a `quote_offer` matching [quote.offer.schema.json](file:///d:/projects/marrowdash/schemas/v1/quote.offer.schema.json).
-2. `request_delivery` (`effect: "irreversible"`, `availability: "bridge"`, `confirmsInWindow: true`): Verify `expected_price_minor`, `valid_until`, and deduplicate by `client_order_id` in your origin's `localStorage`. Collect visitor street address and phone **only inside your top-level window**, and return a reference-only `order_receipt` matching [order.receipt.schema.json](file:///d:/projects/marrowdash/schemas/v1/order.receipt.schema.json) (`additionalProperties: false`, zero PII).
+1. `get_delivery_quote` (`effect: "read"`, `availability: "bridge"`): Fold zone coverage check (`OUT_OF_ZONE`) and pricing into this single read so callers stay within the `L6` 1-call-per-peer-per-message budget. Return a `quote_offer` matching [quote.offer.schema.json](../schemas/v1/quote.offer.schema.json).
+2. `request_delivery` (`effect: "irreversible"`, `availability: "bridge"`, `confirmsInWindow: true`): Verify `expected_price_minor`, `valid_until`, and deduplicate by `client_order_id` in your origin's `localStorage`. Collect visitor street address and phone **only inside your top-level window**, and return a reference-only `order_receipt` matching [order.receipt.schema.json](../schemas/v1/order.receipt.schema.json) (`additionalProperties: false`, zero PII).
 3. `get_delivery_status` (`effect: "read"`, `availability: "bridge"`): Return `order.status` (`confirmed | in_transit | delivered | not_found`).
 4. `cancel_delivery` (`effect: "irreversible"`, `availability: "bridge"`, `confirmsInWindow: true`): Cancel un-dispatched orders after visitor confirmation.
 
