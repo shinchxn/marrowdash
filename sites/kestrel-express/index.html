@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Kestrel Express — flat-rate urban bike courier for MarrowDash.">
+    <title>Kestrel Express · Independent Courier</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="index.html">Kestrel <span>Express</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#rates">Rates</a>
+        <a href="#lookup">Order Status</a>
+        <a href="#assistant">Assistant</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">Origin 2 · Flat-Rate Urban Courier</p>
+        <h1>Fast, predictable point-to-point delivery.</h1>
+        <p>Flat $4.99 dispatch fee plus $1.50 per item across Zone-A, Zone-B, and Zone-C (typical ETA 25 min).</p>
+      </section>
+
+      <div class="grid">
+        <section id="rates" class="panel" aria-labelledby="rates-heading">
+          <h2 id="rates-heading">Service Zones &amp; Tariff</h2>
+          <ul>
+            <li><strong>Serviceable zones:</strong> Zone-A (Downtown), Zone-B (Midtown), Zone-C (Harbor)</li>
+            <li><strong>Base dispatch:</strong> $4.99 USD</li>
+            <li><strong>Per-item handling:</strong> $1.50 USD (max 40 items)</li>
+            <li><strong>Estimated ETA:</strong> 25 minutes</li>
+          </ul>
+          <p class="mono">Bridge contract: get_delivery_quote · request_delivery · get_delivery_status · cancel_delivery</p>
+        </section>
+
+        <section id="lookup" class="panel" aria-labelledby="lookup-heading">
+          <h2 id="lookup-heading">Top-Level Order Status &amp; Reconciliation</h2>
+          <p>Check a delivery by <code class="mono">client_order_id</code> or <code class="mono">order_ref</code> in Kestrel's own top-level storage.</p>
+          <form id="status-lookup-form">
+            <div class="field">
+              <label for="lookup-id">client_order_id or order_ref</label>
+              <input id="lookup-id" name="lookupId" placeholder="550e8400-... or KES-8821" maxlength="80">
+            </div>
+            <div class="actions">
+              <button type="submit">Check status</button>
+              <button id="clear-demo-orders" type="button" class="secondary">Clear Demo Orders</button>
+            </div>
+          </form>
+          <div id="status-result" class="status-card" hidden>
+            <p id="status-result-title"></p>
+            <p id="status-result-meta" class="mono"></p>
+          </div>
+          <div id="recent-orders" class="recent-orders" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Kestrel Dispatch Assistant</h2>
+        <p id="assistant-status" role="status">Connecting Kestrel Dispatch…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer>Kestrel Express · Independent Static Courier Origin (MarrowDash)</footer>
+  </body>
+</html>
+

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pelicar Deliveries — eco cargo bike courier with zone-tiered pricing for MarrowDash.">
+    <title>Pelicar Deliveries · Independent Courier</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="index.html">Pelicar <span>Deliveries</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#rates">Zone Tariffs</a>
+        <a href="#lookup">Order Status</a>
+        <a href="#assistant">Assistant</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">Origin 3 · Zone-Tiered Cargo Bike Fleet</p>
+        <h1>Low-emission cargo bike delivery across city zones.</h1>
+        <p>Zone-based dispatch pricing with thermal carriers across Zone-A, Zone-B, and Zone-C (max 30 items).</p>
+      </section>
+
+      <div class="grid">
+        <section id="rates" class="panel" aria-labelledby="rates-heading">
+          <h2 id="rates-heading">Zone-Tiered Tariff Schedule</h2>
+          <ul>
+            <li><strong>Zone-A (Downtown):</strong> $4.50 base + $0.75/item · ETA 22 min</li>
+            <li><strong>Zone-B (Midtown):</strong> $5.00 base + $0.75/item · ETA 35 min</li>
+            <li><strong>Zone-C (Harbor):</strong> $6.90 base + $1.00/item · ETA 42 min</li>
+          </ul>
+          <p class="mono">Bridge contract: get_delivery_quote · request_delivery · get_delivery_status · cancel_delivery</p>
+        </section>
+
+        <section id="lookup" class="panel" aria-labelledby="lookup-heading">
+          <h2 id="lookup-heading">Top-Level Order Status &amp; Reconciliation</h2>
+          <p>Check a delivery by <code class="mono">client_order_id</code> or <code class="mono">order_ref</code> in Pelicar's own top-level storage.</p>
+          <form id="status-lookup-form">
+            <div class="field">
+              <label for="lookup-id">client_order_id or order_ref</label>
+              <input id="lookup-id" name="lookupId" placeholder="550e8400-... or PEL-4101" maxlength="80">
+            </div>
+            <div class="actions">
+              <button type="submit">Check status</button>
+              <button id="clear-demo-orders" type="button" class="secondary">Clear Demo Orders</button>
+            </div>
+          </form>
+          <div id="status-result" class="status-card" hidden>
+            <p id="status-result-title"></p>
+            <p id="status-result-meta" class="mono"></p>
+          </div>
+          <div id="recent-orders" class="recent-orders" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Pelicar Dispatch Assistant</h2>
+        <p id="assistant-status" role="status">Connecting Pelicar Dispatch…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer>Pelicar Deliveries · Independent Static Courier Origin (MarrowDash)</footer>
+  </body>
+</html>
+

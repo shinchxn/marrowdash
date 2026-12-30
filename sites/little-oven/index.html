@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="Little Oven Pizza — wood-fired pizza menu, shared cart, and multi-courier delivery quote coordination.">
+  <title>Little Oven Pizza · MarrowDash</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+
+<body>
+  <header>
+    <a class="brand" href="#">Little Oven <span>Pizza</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#menu">Menu</a>
+      <a href="#cart">Your order</a>
+      <a href="#partners">Couriers</a>
+      <a href="#assistant">Assistant</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="welcome">
+      <p class="eyebrow">Good pizza. Simple ingredients.</p>
+      <h1 id="welcome">A little oven.<br>A lot of flavor.</h1>
+      <p>Pick your favorites, then compare independent delivery couriers without sharing personal details until you
+        confirm.</p>
+      <p class="demo-note">Developer demo — orders are simulated, with no payment or real fulfillment. Street address
+        and phone are entered only in your chosen courier's window.</p>
+    </section>
+
+    <div class="ordering-layout">
+      <section id="menu" aria-labelledby="menu-heading">
+        <h2 id="menu-heading">Our menu</h2>
+        <p>All pizzas are 12 inches. Prices in USD, with no additional demo taxes or fees.</p>
+        <p>Garden Veggie has a gluten-free crust; other pizzas contain wheat. Vegetarian, vegan and gluten-free options
+          are labeled; all are prepared in a shared kitchen.</p>
+        <div id="menu-items" class="menu-items"></div>
+        <noscript>Please enable JavaScript to view the menu and place a demo order.</noscript>
+      </section>
+
+      <section id="cart" class="cart" aria-labelledby="cart-heading">
+        <h2 id="cart-heading">Your order</h2>
+        <p id="empty-cart">Your cart is empty. Add a pizza to get started.</p>
+        <ul id="cart-items" class="cart-items"></ul>
+        <p class="total">Total <strong id="cart-total">$0.00</strong></p>
+        <form id="checkout-form">
+          <label for="customer-label">Order label (optional, no PII)</label>
+          <input id="customer-label" name="customerLabel" maxlength="80" placeholder="Table 4 or Demo Guest">
+          <label for="fulfillment">Pickup or delivery</label>
+          <select id="fulfillment" name="fulfillment">
+            <option value="pickup">Pickup</option>
+            <option value="delivery">Delivery (courier quoted separately)</option>
+          </select>
+          <div id="delivery-fields" hidden>
+            <label for="dropoff-zone">Delivery zone (zone only — no street address)</label>
+            <select id="dropoff-zone" name="dropoffZone" disabled>
+              <option value="Zone-A">Zone-A (Downtown)</option>
+              <option value="Zone-B" selected>Zone-B (Midtown)</option>
+              <option value="Zone-C">Zone-C (Harbor)</option>
+            </select>
+          </div>
+          <label for="order-time">When would you like it?</label>
+          <input id="order-time" name="orderTime" type="time">
+          <small>Leave blank for as soon as possible. Times are for today.</small>
+          <button id="place-order" type="submit" disabled>Place demo order</button>
+          <p id="checkout-error" role="alert"></p>
+        </form>
+      </section>
+    </div>
+
+    <p id="cart-status" class="visually-hidden" role="status"></p>
+
+    <section id="confirmation" class="confirmation" aria-labelledby="confirmation-heading" tabindex="-1" hidden>
+      <p class="eyebrow">Thanks for stopping by</p>
+      <h2 id="confirmation-heading">Demo order received!</h2>
+      <p id="order-summary"></p>
+      <ul id="order-items"></ul>
+      <p id="order-total"></p>
+      <p>This confirmation is simulated. Refreshing the page clears it.</p>
+    </section>
+
+    <section id="delivery-status-banner" class="delivery-banner" aria-live="polite" hidden>
+      <h3 id="delivery-banner-title">Delivery coordination status</h3>
+      <p id="delivery-banner-message"></p>
+      <p id="delivery-banner-id"></p>
+      <div class="delivery-banner-actions">
+        <a id="delivery-banner-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Check order on courier
+          status page</a>
+        <button id="delivery-banner-copy" type="button" class="secondary" hidden>Copy reconciliation JSON</button>
+        <button id="delivery-banner-download" type="button" class="secondary" hidden>Download receipt JSON</button>
+      </div>
+      <p id="delivery-banner-copy-status" class="demo-note" role="status"></p>
+    </section>
+
+    <section id="partners" class="partner-directory" aria-labelledby="partners-heading">
+      <h3 id="partners-heading">Independent delivery couriers</h3>
+      <p>The assistant can request delivery quotes from these independent couriers after you approve the consent card:
+      </p>
+      <ul id="partner-links" class="partner-links-list"></ul>
+    </section>
+
+    <details id="protocol-crash-lab" class="protocol-lab">
+      <summary>🔍 Keyless Courier Protocol &amp; Crash Test Lab (0 API key needed)</summary>
+      <div class="protocol-lab-body">
+        <p class="demo-note">Inspect live origin manifests/CORS/schemas and run deterministic adversarial dry-runs without entering any LLM API key. Network requests fire only when you click a probe button.</p>
+        <div class="protocol-lab-tabs" role="tablist" aria-label="Protocol verification tools">
+          <button id="lab-tab-probe" type="button" role="tab" aria-selected="true" aria-controls="lab-panel-probe" class="is-active">Live Origin &amp; Schema Probe</button>
+          <button id="lab-tab-crash" type="button" role="tab" aria-selected="false" aria-controls="lab-panel-crash">Adversarial Crash Test</button>
+        </div>
+
+        <div id="lab-panel-probe" role="tabpanel" aria-labelledby="lab-tab-probe" class="protocol-lab-panel">
+          <div class="protocol-lab-controls">
+            <label class="protocol-peer-opt">
+              <input id="lab-include-community" type="checkbox">
+              Include unaffiliated community peer:
+            </label>
+            <select id="lab-community-select" aria-label="Community trust peer origin">
+              <option value="https://agentic.runglab.dev">RungLab Trust Peer (agentic.runglab.dev)</option>
+              <option value="https://cocvn157.github.io/nanda-seal">NandaSeal Trust Studio (cocvn157.github.io/nanda-seal)</option>
+            </select>
+            <button id="lab-run-probe" type="button">Run live origin &amp; schema probe</button>
+          </div>
+          <div id="lab-probe-results" class="protocol-lab-results" aria-live="polite">
+            <p class="demo-note">Zero automatic background fetches ran on load. Click above to probe Little Oven, Kestrel Express, and Pelicar Deliveries.</p>
+          </div>
+        </div>
+
+        <div id="lab-panel-crash" role="tabpanel" aria-labelledby="lab-tab-crash" class="protocol-lab-panel" hidden>
+          <div class="protocol-lab-controls">
+            <button id="lab-crash-lying" type="button">1. Lying Quote (+$12 tamper)</button>
+            <button id="lab-crash-pii" type="button">2. PII Leak / sly_data Attempt</button>
+            <button id="lab-crash-unknown" type="button">3. Write-Window Drop (UnknownOutcome)</button>
+          </div>
+          <div id="lab-crash-results" class="protocol-lab-results" aria-live="polite">
+            <p class="demo-note">Select a scenario above to verify schema rejection, PII containment, or non-retryable UnknownOutcome receipts in-memory.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Little Oven</h2>
+      <p>Ask about the menu, build your cart, or compare delivery quotes from Kestrel Express and Pelicar Deliveries.
+      </p>
+      <p class="demo-note">Chat and restaurant context are sent to your selected LLM provider. Cross-origin courier
+        calls require your consent card approval, and delivery details are typed only in the courier's own window.</p>
+      <div class="spend-cap-row">
+        <label for="lo-spend-cap">Delivery spend cap</label>
+        <div class="spend-cap-controls">
+          <span class="spend-cap-currency">$</span>
+          <input id="lo-spend-cap" name="loSpendCap" type="number" min="1" max="10000" step="1" value="15.00"
+            aria-describedby="lo-spend-cap-hint">
+          <span class="spend-cap-unit">USD</span>
+        </div>
+        <small id="lo-spend-cap-hint">If a courier quotes more than this, you'll be asked to confirm before booking.</small>
+      </div>
+      <p id="assistant-status" role="status">Connecting the assistant…</p>
+      <p class="demo-note" id="ai-settings-tip">Settings tip: Use <strong>Connect with Otari</strong> or
+        <strong>Connect with OpenRouter</strong> in <strong>⚙ AI model settings</strong>, or open
+        <strong>Advanced settings (optional)</strong> (with <em>Custom / unsaved</em> selected) to type any custom
+        Setup name, Model, or Provider URL.</p>
+      <div class="model-presets" id="openrouter-model-presets">
+        <span class="demo-note">Fast OpenRouter tool presets:</span>
+        <button type="button" class="secondary model-preset-btn" data-preset-model="nvidia/nemotron-3.5-lightning:free">Nemotron 3.5 Lightning (free)</button>
+        <button type="button" class="secondary model-preset-btn" data-preset-model="z-ai/glm-5.3:free">GLM 5.3 (free)</button>
+        <button type="button" class="secondary model-preset-btn" data-preset-model="google/gemma-4-26b-a4b-it:free">Gemma 4 26B (free)</button>
+        <button type="button" class="secondary model-preset-btn" data-preset-model="google/gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</button>
+        <button id="lo-verify-llm" type="button" class="secondary model-preset-btn">Verify connection</button>
+      </div>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-tools">
+          <div data-ns-slot="agents"></div>
+          <details class="assistant-settings">
+            <summary>⚙ AI model settings</summary>
+            <div data-ns-slot="settings"></div>
+          </details>
+        </div>
+        <div data-ns-slot="chat"></div>
+      </div>
+    </section>
+  </main>
+  <footer>Little Oven Pizza · MarrowDash Open Agentic Web Reference</footer>
+</body>
+
+</html>

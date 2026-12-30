@@ -1,0 +1,82 @@
+{
+  "brand": "Little Oven Pizza Assistant",
+  "networks": [
+    {
+      "name": "little_oven",
+      "front_man": "little_oven_host",
+      "hocon": "./little_oven.network.json",
+      "description": "Ask about our pizza menu, manage your cart, compare delivery couriers, and place a simulated order.",
+      "tags": [
+        "agentified-website",
+        "marrowdash"
+      ],
+      "sample_queries": [
+        "What are the vegetarian and gluten-free options?",
+        "Add 2 Margherita pizzas to my cart.",
+        "Get delivery quotes for 2 Margheritas to Zone-B at 18:00.",
+        "Can I apply a 20% promo code or pay by credit card?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://marrowdash-kestrel-express.pages.dev",
+    "https://marrowdash-pelicar-deliveries.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the approved delivery courier origins in allowed_peers after visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "little_oven",
+    "front_man": "little_oven_host",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#a63220"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "little_oven",
+        "front_man": "little_oven_host",
+        "aliases": [
+          "little_oven",
+          "little_oven_host"
+        ],
+        "url": "little_oven"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./restaurant-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_restaurant_state",
+      "add_to_cart",
+      "set_cart",
+      "checkout_demo_order"
+    ]
+  }
+}

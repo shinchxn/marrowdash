@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marrowdash.example/schemas/v1/quote.offer.schema.json",
+  "title": "quote_offer",
+  "type": "object",
+  "required": [
+    "quote_ref",
+    "courier",
+    "currency",
+    "price_minor",
+    "eta_minutes",
+    "window",
+    "valid_until",
+    "constraints"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "quote_ref": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "courier": { "type": "string", "format": "uri" },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "price_minor": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+    "eta_minutes": { "type": "integer", "minimum": 1, "maximum": 240 },
+    "window": { "type": "string", "format": "date-time" },
+    "valid_until": { "type": "string", "format": "date-time" },
+    "constraints": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "type": "string", "maxLength": 60 }
+    }
+  }
+}
+

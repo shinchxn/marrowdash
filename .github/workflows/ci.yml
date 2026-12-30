@@ -1,0 +1,43 @@
+name: MarrowDash CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: L8 Byte-Integrity Check on Deployed Runtime
+        run: node scripts/check_runtime_integrity.mjs
+
+      - name: Secret Scan
+        run: node scripts/check_no_secrets.mjs
+
+      - name: Build Check (All 3 Origins)
+        run: |
+          node scripts/build_network.mjs sites/little-oven/little_oven.hocon --manifest sites/little-oven/agent-manifest.json --check
+          node scripts/build_network.mjs sites/kestrel-express/kestrel.hocon --manifest sites/kestrel-express/agent-manifest.json --check
+          node scripts/build_network.mjs sites/pelicar-deliveries/pelicar.hocon --manifest sites/pelicar-deliveries/agent-manifest.json --check
+
+      - name: Contract & Schema Validation Tests (CT-01..CT-10)
+        run: node --test "tests/contracts/*.test.mjs"
+
+      - name: Site Unit & Action Tests
+        run: node --test "tests/sites/*.test.mjs"
+
+      - name: Adversarial Security & Resilience Tests
+        run: node --test "tests/adversarial/*.test.mjs"
+
+      - name: 3-Origin Local Linking Journey
+        run: node --test tests/linking/marrowdash-journey.test.mjs

@@ -1,0 +1,22 @@
+{
+  "name": "marrowdash",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MarrowDash — Purely static, browser-executed, multi-origin order-and-delivery coordination reference for the Open Agentic Web Challenge (MVP Profile 0.2)",
+  "scripts": {
+    "dev": "node scripts/dev_all.mjs",
+    "origins:configure": "node scripts/configure_origins.mjs",
+    "test": "node --test tests/contracts/schema-validation.test.mjs tests/contracts/order-envelope.contract.test.mjs tests/contracts/production-readiness.test.mjs tests/sites/little-oven.unit.test.mjs tests/sites/little-oven-actions.test.mjs tests/sites/kestrel.unit.test.mjs tests/sites/pelicar.unit.test.mjs tests/sites/role2-fixes.test.mjs tests/sites/protocol-lab.test.mjs tests/adversarial/injection-peer.test.mjs tests/adversarial/lying-quote.test.mjs tests/adversarial/hung-peer.test.mjs tests/adversarial/unknown-outcome.test.mjs tests/adversarial/sly-data-scoping.test.mjs tests/linking/marrowdash-journey.test.mjs",
+    "test:contracts": "node --test tests/contracts/schema-validation.test.mjs tests/contracts/order-envelope.contract.test.mjs tests/contracts/production-readiness.test.mjs",
+    "test:adversarial": "node --test tests/adversarial/injection-peer.test.mjs tests/adversarial/lying-quote.test.mjs tests/adversarial/hung-peer.test.mjs tests/adversarial/unknown-outcome.test.mjs tests/adversarial/sly-data-scoping.test.mjs",
+    "test:browser": "node tests/browser/cross-origin.spec.mjs",
+    "perf:benchmark": "node tests/perf/benchmark.mjs",
+    "check:conformance": "node scripts/run_conformance_checks.mjs",
+    "check:runtime": "node scripts/check_runtime_integrity.mjs",
+    "check:secrets": "node scripts/check_no_secrets.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

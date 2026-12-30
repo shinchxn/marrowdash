@@ -1,0 +1,81 @@
+{
+  "brand": "Kestrel Express Dispatch",
+  "networks": [
+    {
+      "name": "kestrel",
+      "front_man": "kestrel_dispatch",
+      "hocon": "./kestrel.network.json",
+      "description": "Flat-rate urban bike courier: check zone coverage, get delivery quotes, and verify order status.",
+      "tags": [
+        "agentified-website",
+        "marrowdash",
+        "courier"
+      ],
+      "sample_queries": [
+        "Which delivery zones does Kestrel Express cover and what are your rates?",
+        "Quote delivery for 2 Margherita pizzas from Little Oven - Downtown to Zone-B at 18:00.",
+        "What is the status of order KES-8821?",
+        "Can you deliver to Zone-Z?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Independent courier origin: serves its own bridge actions and makes no outbound peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "kestrel",
+    "front_man": "kestrel_dispatch",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "kestrel",
+        "front_man": "kestrel_dispatch",
+        "aliases": [
+          "kestrel",
+          "kestrel_dispatch"
+        ],
+        "url": "kestrel"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_delivery_quote",
+      "request_delivery",
+      "get_delivery_status",
+      "cancel_delivery"
+    ]
+  }
+}
+

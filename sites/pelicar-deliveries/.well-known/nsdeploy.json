@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pelicar",
+      "front_man": "pelicar_dispatch",
+      "aliases": [
+        "pelicar",
+        "pelicar_dispatch"
+      ],
+      "url": "pelicar"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

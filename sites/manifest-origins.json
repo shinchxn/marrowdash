@@ -1,0 +1,41 @@
+{
+  "conformance_target": "Open Agentic Web MVP Profile 0.2 (tag 0.1.0, commit e4a8727), maintained 0.3-compatible",
+  "switch_script": "node scripts/configure_origins.mjs --little-oven <https-url> --kestrel <https-url> --pelicar <https-url>",
+  "dev": {
+    "little-oven": {
+      "origin": "http://127.0.0.1:8080",
+      "network_name": "little_oven",
+      "network_url": "http://127.0.0.1:8080/little_oven",
+      "topology": "1-agent (little_oven_host)"
+    },
+    "kestrel-express": {
+      "origin": "http://localhost:8081",
+      "network_name": "kestrel",
+      "network_url": "http://localhost:8081/kestrel",
+      "topology": "1-agent (kestrel_dispatch)"
+    },
+    "pelicar-deliveries": {
+      "origin": "http://[::1]:8082",
+      "network_name": "pelicar",
+      "network_url": "http://[::1]:8082/pelicar",
+      "topology": "2-agent (pelicar_dispatch -> zone_pricing_specialist)"
+    }
+  },
+  "production": {
+    "little-oven": {
+      "hosting": "Cloudflare Pages (Origin 1)",
+      "origin": "https://marrowdash-little-oven.pages.dev",
+      "status": "configured"
+    },
+    "kestrel-express": {
+      "hosting": "Cloudflare Pages (Origin 2)",
+      "origin": "https://marrowdash-kestrel-express.pages.dev",
+      "status": "configured"
+    },
+    "pelicar-deliveries": {
+      "hosting": "Cloudflare Pages (Origin 3)",
+      "origin": "https://marrowdash-pelicar-deliveries.pages.dev",
+      "status": "configured"
+    }
+  }
+}

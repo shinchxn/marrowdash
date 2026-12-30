@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marrowdash.example/schemas/v1/order.receipt.schema.json",
+  "title": "order_receipt",
+  "type": "object",
+  "required": [
+    "order_ref",
+    "client_order_id",
+    "status",
+    "accepted_window",
+    "courier_contact"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "order_ref": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "client_order_id": { "type": "string", "format": "uuid" },
+    "status": { "type": "string", "enum": ["confirmed", "declined", "cancelled"] },
+    "accepted_window": { "type": "string", "format": "date-time" },
+    "courier_contact": { "type": "string", "format": "uri" }
+  }
+}
+

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "little_oven",
+      "front_man": "little_oven_host",
+      "aliases": [
+        "little_oven",
+        "little_oven_host"
+      ],
+      "url": "little_oven"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

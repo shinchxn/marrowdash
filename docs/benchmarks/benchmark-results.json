@@ -1,0 +1,49 @@
+{
+  "generated": "2026-11-26T06:16:30.457Z",
+  "mode": "Keyless Local Deterministic Mock Router + Real Engine/ExampleWeb/Domain Stores",
+  "trials": 10,
+  "passed": 10,
+  "tool_call_reliability": "50/50 (100.0%)",
+  "metrics": {
+    "end_to_end_ms": {
+      "p50": 16.81,
+      "p95": 82.63,
+      "max": 82.63
+    },
+    "kestrel_hop_ms": {
+      "p50": 0.04,
+      "p95": 0.13,
+      "max": 0.13
+    },
+    "pelicar_hop_ms": {
+      "p50": 0.03,
+      "p95": 0.05,
+      "max": 0.05
+    },
+    "model_invocations": {
+      "p50": 9,
+      "p95": 9,
+      "max": 9
+    },
+    "prompt_tokens_char_est": {
+      "p50": 14517,
+      "p95": 14517,
+      "max": 14517
+    },
+    "completion_tokens": {
+      "p50": 520,
+      "p95": 520,
+      "max": 520
+    },
+    "total_tokens": {
+      "p50": 15037,
+      "p95": 15037,
+      "max": 15037
+    },
+    "heap_mb": {
+      "p50": 12.05,
+      "p95": 14.14,
+      "max": 14.14
+    }
+  }
+}

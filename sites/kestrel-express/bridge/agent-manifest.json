@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "kestrel"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

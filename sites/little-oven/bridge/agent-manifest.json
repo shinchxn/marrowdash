@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "little_oven"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

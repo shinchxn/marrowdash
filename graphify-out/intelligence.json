@@ -1,0 +1,36 @@
+{
+  "hotspots": [
+    {
+      "label": "LinkingCheck",
+      "risk": 0.606,
+      "type": "CLASS"
+    },
+    {
+      "label": "mountApp()",
+      "risk": 0.511,
+      "type": "FUNCTION"
+    },
+    {
+      "label": "NetworkBuilder",
+      "risk": 0.445,
+      "type": "CLASS"
+    },
+    {
+      "label": "PartnerCheck",
+      "risk": 0.361,
+      "type": "CLASS"
+    },
+    {
+      "label": "vt()",
+      "risk": 0.275,
+      "type": "FUNCTION"
+    }
+  ],
+  "blast_radius": {
+    "push()": 297,
+    "call()": 202,
+    "get()": 189,
+    "filter()": 159,
+    "entries": 155
+  }
+}

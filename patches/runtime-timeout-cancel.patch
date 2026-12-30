@@ -1,0 +1,379 @@
+diff --git a/action-transport.js b/action-transport.js
+index 98aaf83..8ca4a89 100644
+--- a/action-transport.js
++++ b/action-transport.js
+@@ -121,11 +121,32 @@ export class ActionBridgeClient {
+       if (this.popup) this.closeWatch = setInterval(() => { if (this.popup.closed) this.dispose(); }, 500);
+     } catch (error) { this.dispose(); throw error; }
+   }
+-  request(type, payload = {}) {
++  request(type, payload = {}, { timeoutMs, signal } = {}) {
+     const id = ++this.seq;
++    const effectiveTimeout = timeoutMs ?? (type === "execute" ? 180000 : 10000);
+     return new Promise((resolve, reject) => {
+-      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error("Action response timed out; outcome unknown. Check the site before retrying.")); }, type === "execute" ? 180000 : 15000);
+-      this.pending.set(id, { resolve, reject, timer });
++      if (signal?.aborted) {
++        reject(new Error("Action read cancelled."));
++        return;
++      }
++      const onAbort = () => {
++        this.pending.delete(id);
++        clearTimeout(timer);
++        reject(new Error("Action read cancelled."));
++      };
++      const timer = setTimeout(() => {
++        this.pending.delete(id);
++        signal?.removeEventListener("abort", onAbort);
++        reject(new Error(type === "execute"
++          ? "Action response timed out; outcome unknown. Check the site before retrying."
++          : "Action bridge read timed out."));
++      }, effectiveTimeout);
++      signal?.addEventListener("abort", onAbort, { once: true });
++      this.pending.set(id, {
++        resolve: (v) => { signal?.removeEventListener("abort", onAbort); resolve(v); },
++        reject: (e) => { signal?.removeEventListener("abort", onAbort); reject(e); },
++        timer,
++      });
+       this.port.postMessage({ ...cloneData(payload), id, type });
+     });
+   }
+@@ -139,40 +160,46 @@ export class ActionBridgeClient {
+   }
+ }
+ 
+-export async function registerRemoteActions(registry, scope, manifest) {
++export async function registerRemoteActions(registry, scope, manifest, { signal, readTimeoutMs = 10000 } = {}) {
+   if (!manifest.actions) return;
+   if (manifest.actions.version !== 1) throw new Error("Unsupported action protocol.");
+   const url = sameOriginAsset(scope.base, manifest.actions.bridge);
+   registry.remoteLoads ||= new Map();
+   const key = `${scope.base}::${scope.network}`;
+   if (registry.remoteLoads.has(key)) return registry.remoteLoads.get(key);
+-  const loading = discoverRemoteActions(registry, scope, url, manifest.brand);
++  const loading = discoverRemoteActions(registry, scope, url, manifest.brand, { signal, readTimeoutMs });
+   registry.remoteLoads.set(key, loading);
+   try { await loading; } catch (error) { registry.remoteLoads.delete(key); throw error; }
+   finally { registry.onChange?.(); }
+ }
+ 
+-async function discoverRemoteActions(registry, scope, url, brand) {
++async function discoverRemoteActions(registry, scope, url, brand, { signal, readTimeoutMs = 10000 } = {}) {
+   const client = new ActionBridgeClient(url, brand);
+   const registered = [];
+   try {
+-    try { await client.connect(); }
+-    catch { await client.connect(true); } // explicit user-opened fallback for framing restrictions
+-    const catalog = await client.request("catalog");
++    try { await client.connect(false, signal); }
++    catch {
++      if (signal?.aborted) throw new Error("Action discovery cancelled.");
++      await client.connect(true, signal);
++    } // explicit user-opened fallback for framing restrictions
++    const catalog = await client.request("catalog", {}, { timeoutMs: readTimeoutMs, signal });
+     if (!Array.isArray(catalog) || catalog.length > 100) throw new Error("Invalid remote action catalog.");
+     if (!catalog.length) registry.discoveryIssues.push({ ...scope, page: "Remote action bridge", reason: "No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only." });
+-    for (const definition of catalog) registered.push(registry.register(scope, definition, async (args, { requestId, signal }) => {
++    for (const definition of catalog) registered.push(registry.register(scope, definition, async (args, { requestId, signal: callSignal }) => {
+       // Mutations are approved on the owning origin in a top-level window. The
+       // receiving bridge enforces this independently of the caller's catalog.
+       const executor = new ActionBridgeClient(url, brand);
+       const abort = () => executor.dispose();
+-      signal?.addEventListener("abort", abort, { once: true });
++      callSignal?.addEventListener("abort", abort, { once: true });
+       try {
+-        if (signal?.aborted) throw new Error("Action was cancelled.");
+-        await executor.connect(definition.effect !== "read" || definition.availability === "top-level", signal);
+-        if (signal?.aborted) throw new Error("Action was cancelled.");
+-        return await executor.request("execute", { name: definition.name, args, requestId });
+-      } finally { signal?.removeEventListener("abort", abort); executor.dispose(); }
++        if (callSignal?.aborted) throw new Error("Action was cancelled.");
++        await executor.connect(definition.effect !== "read" || definition.availability === "top-level", callSignal);
++        if (callSignal?.aborted) throw new Error("Action was cancelled.");
++        return await executor.request("execute", { name: definition.name, args, requestId }, {
++          timeoutMs: definition.effect === "read" ? readTimeoutMs : 180000,
++          signal: callSignal,
++        });
++      } finally { callSignal?.removeEventListener("abort", abort); executor.dispose(); }
+     }));
+   } catch (error) {
+     for (const ref of registered) registry.entries.delete(ref);
+diff --git a/engine.js b/engine.js
+index aa4defa..19ad779 100644
+--- a/engine.js
++++ b/engine.js
+@@ -206,11 +206,11 @@ export class Engine {
+     }
+   }
+ 
+-  async _compile(base, manifest, entry, { isTop = false } = {}) {
++  async _compile(base, manifest, entry, { isTop = false, signal } = {}) {
+     const hoconUrl = resolveUrl(base, entry.hocon);
+-    const text = await fetchText(hoconUrl);
++    const text = await fetchText(hoconUrl, { signal });
+     const config = parseHocon(text);
+-    const publishedLinks = await this._loadPublishedLinks(base, entry.name || entry.hocon);
++    const publishedLinks = await this._loadPublishedLinks(base, entry.name || entry.hocon, { signal });
+     config.links = { ...(config.links || {}), ...publishedLinks };
+     const network = new AgentNetwork(config, entry.name || entry.hocon);
+     // Validation gate: a network with structural errors must never run. (Warnings
+@@ -258,9 +258,12 @@ export class Engine {
+     }
+   }
+ 
+-  async _loadPublishedLinks(base, networkName) {
++  async _loadPublishedLinks(base, networkName, { timeoutMs = 8000, signal } = {}) {
+     try {
+-      const resp = await fetch(resolveUrl(base, "/links.json"), { cache: "no-store" });
++      const fetchSignal = timeoutMs > 0 && typeof AbortSignal?.timeout === "function"
++        ? (signal && typeof AbortSignal?.any === "function" ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs))
++        : signal;
++      const resp = await fetch(resolveUrl(base, "/links.json"), { cache: "no-store", signal: fetchSignal });
+       if (!resp.ok) return {};
+       const doc = await resp.json();
+       return doc?.networks?.[networkName] || {};
+@@ -357,7 +360,7 @@ export class Engine {
+     return normalized;
+   }
+ 
+-  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl }) {
++  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl, signal }) {
+     const self = this;
+     const ctx = {
+       network,
+@@ -375,11 +378,12 @@ export class Engine {
+       // Prior conversation turns ([{role,content}]), only for the top front-man.
+       history: history || [],
+       turnControl: turnControl || null,
++      signal: signal || turnControl?.signal || null,
+       defaultModel: fallbackModel(network.config.llm_config?.model_name),
+       isTop: !!isTop,
+       frontMan: network.findFrontMan(),
+       onAnswerDelta: isTop ? (t) => self.onAnswerDelta?.(t) : undefined,
+-      resolveRemote: (ref, callChain, parentSpan) => self.resolveRemote(ref, callChain || chain, parentSpan, manifest),
++      resolveRemote: (ref, callChain, parentSpan, callSignal) => self.resolveRemote(ref, callChain || chain, parentSpan, manifest, callSignal || signal || turnControl?.signal),
+       resolveMcp: (ref, parentSpan) => self.resolveMcp(ref, parentSpan, slyData, manifest),
+       resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan),
+       requestConsent: (info) => self.requestConsent(info),
+@@ -419,7 +423,7 @@ export class Engine {
+   }
+ 
+   // fetch-and-run-locally: turn a peer URL into a runnable Session.
+-  async resolveRemote(ref, chain, parentSpan, sourceManifest) {
++  async resolveRemote(ref, chain, parentSpan, sourceManifest, signal) {
+     const target = new URL(ref, `${this.top.base}/`);
+     const origin = new URL("./", target).href.replace(/\/$/, "");
+     this._assertAllowedPeer(origin, sourceManifest); // per-hop publish-time policy gate
+@@ -437,7 +441,7 @@ export class Engine {
+     });
+     let session;
+     try {
+-      const { manifest, base } = await fetchManifest(origin);
++      const { manifest, base } = await fetchManifest(origin, { signal });
+       // Fail closed: only run the exact published network that was requested —
+       // never silently fall back to a different (e.g. networks[0]) network.
+       const entry = manifest.networks.find((n) => n.name === lastSeg);
+@@ -449,8 +453,8 @@ export class Engine {
+         hocon: resolveUrl(base, entry.hocon),
+         toolBundle: manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null,
+       };
+-      const { network, bundleUrl, integrity, llm } = await this._compile(base, manifest, entry);
+-      await registerRemoteActions(this.actions, { base, network: network.name }, manifest);
++      const { network, bundleUrl, integrity, llm } = await this._compile(base, manifest, entry, { signal });
++      await registerRemoteActions(this.actions, { base, network: network.name }, manifest, { signal });
+       this.trace.end(fetchSpan, { network: network.name, fetchedUrls, peerOrigin: hostOf(origin), brand: manifest.brand });
+       session = new Session(this, { network, base, bundleUrl, integrity, manifest, llm, fetchedUrls, brand: manifest.brand });
+       this.registry.set(origin, lastSeg, session);
+@@ -524,13 +528,15 @@ export class Engine {
+     // is accepted only until this turn closes; callers can use the boolean to
+     // fall back to starting a normal follow-up turn after a completion race.
+     stream.steer = (text) => turnControl.steer(text);
++    stream.cancel = (reason) => turnControl.cancel(reason);
+     return stream;
+   }
+ 
+-  async runTurn(userText, { slyData, interaction, _streamToken, _turnControl } = {}) {
++  async runTurn(userText, { slyData, interaction, signal, _streamToken, _turnControl } = {}) {
+     if (!this.top) await this.loadTop();
+     const runSpan = this.trace.start("run", { origin: hostOf(this.top.base), input: userText, streamToken: _streamToken });
+     _turnControl?.attach(this.trace, runSpan);
++    const effectiveSignal = signal || _turnControl?.signal || null;
+     try {
+       const ctx = this._makeCtx({
+         network: this.top.network,
+@@ -544,6 +550,7 @@ export class Engine {
+         isTop: true,
+         history: this.history,
+         turnControl: _turnControl,
++        signal: effectiveSignal,
+         composition: {
+           remoteCalls: 0,
+           peerCalls: new Map(),
+diff --git a/remote.js b/remote.js
+index e22f6f1..025fb0f 100644
+--- a/remote.js
++++ b/remote.js
+@@ -3,17 +3,35 @@
+ // locally. This is the "fetch-and-run-locally" cross-origin composition model:
+ // there is no agent server — the caller's browser runs the peer's published files.
+ 
+-export async function fetchManifest(originUrl) {
++function combineSignal(timeoutMs, externalSignal) {
++  const timeoutSignal = timeoutMs > 0 && typeof AbortSignal?.timeout === "function"
++    ? AbortSignal.timeout(timeoutMs)
++    : null;
++  if (timeoutSignal && externalSignal && typeof AbortSignal?.any === "function") {
++    return AbortSignal.any([timeoutSignal, externalSignal]);
++  }
++  if (!externalSignal) return timeoutSignal;
++  if (!timeoutSignal) return externalSignal;
++  const ac = new AbortController();
++  const forward = (src) => ac.abort(src.reason);
++  if (externalSignal.aborted) forward(externalSignal);
++  else externalSignal.addEventListener("abort", () => forward(externalSignal), { once: true });
++  if (timeoutSignal.aborted) forward(timeoutSignal);
++  else timeoutSignal.addEventListener("abort", () => forward(timeoutSignal), { once: true });
++  return ac.signal;
++}
++
++export async function fetchManifest(originUrl, { timeoutMs = 8000, signal } = {}) {
+   const base = originUrl.replace(/\/$/, "");
+   const url = `${base}/agent-manifest.json`;
+-  const resp = await fetch(url);
++  const resp = await fetch(url, { signal: combineSignal(timeoutMs, signal) });
+   if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
+   const manifest = await resp.json();
+   return { manifest, base, url };
+ }
+ 
+-export async function fetchText(url) {
+-  const resp = await fetch(url);
++export async function fetchText(url, { timeoutMs = 8000, signal } = {}) {
++  const resp = await fetch(url, { signal: combineSignal(timeoutMs, signal) });
+   if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
+   return resp.text();
+ }
+diff --git a/runner.js b/runner.js
+index 5b8f861..dd4013f 100644
+--- a/runner.js
++++ b/runner.js
+@@ -463,7 +463,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+     // Approved — only now fetch-and-run the peer network.
+     let session;
+     try {
+-      session = await ctx.resolveRemote(entry.url, chain, parentSpan);
++      session = await ctx.resolveRemote(entry.url, chain, parentSpan, ctx.signal);
+     } catch (err) {
+       if (err?.code === "COMPOSITION_CYCLE" || err?.code === "COMPOSITION_DEPTH") {
+         return `Skipped ${entry.label || host}: that network is already in this request's call chain. Continue with available results and do not retry it.`;
+@@ -579,7 +579,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+       }
+       const onContentDelta = isTopFrontMan ? (t) => ctx.onAnswerDelta?.(t) : undefined;
+       const attempt = await runInterruptibleModelCall(isTopFrontMan ? ctx.turnControl : null, (signal) =>
+-        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal }));
++        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal: signal || ctx.signal }));
+       if (attempt.interrupted) {
+         step -= 1; // steering retries the same model step; it is not an agent step
+         continue;
+diff --git a/turn-control.js b/turn-control.js
+index ef0e19f..a45737f 100644
+--- a/turn-control.js
++++ b/turn-control.js
+@@ -11,11 +11,26 @@ export class TurnControl {
+     this.accepted = [];
+     this.watchers = new Set();
+     this.closed = false;
++    this.cancelled = false;
++    this.abortController = new AbortController();
+     this.trace = null;
+     this.parentSpan = null;
+     this.tracedCount = 0;
+   }
+ 
++  get signal() {
++    return this.abortController.signal;
++  }
++
++  cancel(reason = "Turn cancelled by visitor") {
++    if (this.closed) return false;
++    this.cancelled = true;
++    this.abortController.abort(new DOMException(reason, "AbortError"));
++    this.trace?.note("turn.cancelled", { parent: this.parentSpan, reason });
++    this.close();
++    return true;
++  }
++
+   attach(trace, parentSpan) {
+     this.trace = trace;
+     this.parentSpan = parentSpan;
+@@ -89,6 +104,9 @@ export async function runInterruptibleModelCall(turnControl, invoke) {
+   if (!turnControl) return { interrupted: false, value: await invoke(undefined) };
+ 
+   const abort = new AbortController();
++  const onTurnAbort = () => abort.abort(turnControl.signal.reason);
++  if (turnControl.signal.aborted) onTurnAbort();
++  else turnControl.signal.addEventListener("abort", onTurnAbort, { once: true });
+   const watch = turnControl.watch();
+   const operation = Promise.resolve().then(() => invoke(abort.signal));
+   const settled = operation.then(
+@@ -98,8 +116,13 @@ export async function runInterruptibleModelCall(turnControl, invoke) {
+   try {
+     const winner = await Promise.race([
+       settled,
+-      watch.promise.then(() => ({ kind: "steering" })),
++      watch.promise.then(() => ({ kind: turnControl.cancelled ? "cancelled" : "steering" })),
+     ]);
++    if (winner.kind === "cancelled") {
++      abort.abort(turnControl.signal.reason);
++      settled.then(() => {});
++      throw turnControl.signal.reason || new DOMException("Turn cancelled by visitor", "AbortError");
++    }
+     if (winner.kind === "steering" && turnControl.pending.length) {
+       abort.abort(new DOMException("Model call superseded by user steering", "AbortError"));
+       // The fetch/stream normally settles immediately after abort. Do not make
+@@ -116,6 +139,7 @@ export async function runInterruptibleModelCall(turnControl, invoke) {
+     if (winner.kind === "error") throw winner.error;
+     return { interrupted: false, value: winner.value };
+   } finally {
++    turnControl.signal.removeEventListener("abort", onTurnAbort);
+     watch.cancel();
+   }
+ }
+diff --git a/ui.js b/ui.js
+index 62f75a0..f76a108 100644
+--- a/ui.js
++++ b/ui.js
+@@ -436,6 +436,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+       <div class="ns-inputbar" data-turn-active="false">
+         <input id="ns-input" class="ns-input" placeholder="Type a request…" />
+         <button id="ns-send" class="ns-send">Send</button>
++        <button id="ns-cancel" type="button" hidden style="background:#b42318;color:#fff">Cancel turn</button>
+         <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
+       </div>
+     </div>`;
+@@ -513,6 +514,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   const nodesEl = root.querySelector("#ns-nodes");
+   const input = root.querySelector("#ns-input");
+   const sendBtn = root.querySelector("#ns-send");
++  const cancelBtn = root.querySelector("#ns-cancel");
+   const inputBar = root.querySelector(".ns-inputbar");
+   const newChatBtn = root.querySelector("#ns-newchat");
+   const countEl = root.querySelector("#ns-count");
+@@ -626,6 +628,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     sendBtn.textContent = active ? "Update" : "Send";
+     sendBtn.title = active ? "Add guidance to the running turn" : "Send a new request";
+     input.placeholder = active ? "Add guidance while the agents work…" : idlePlaceholder;
++    if (cancelBtn) cancelBtn.hidden = !active;
+     newChatBtn.disabled = active;
+   }
+ 
+@@ -697,6 +700,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   };
+ 
+   sendBtn.addEventListener("click", send);
++  cancelBtn?.addEventListener("click", () => {
++    activeTurnStream?.cancel?.("Turn cancelled by visitor");
++  });
+   input.addEventListener("keydown", (e) => {
+     // Not the Enter that confirms Japanese, Chinese or Korean input (enter-key.js).
+     if (EnterKey.sendsMessage(e)) send();

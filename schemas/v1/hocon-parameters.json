@@ -1,0 +1,79 @@
+{
+  "description": "Neuro SAN HOCON flat-object parameter templates for the 4 canonical MarrowDash bridge actions. Strictly uses type: object + properties + required (no additionalProperties, anyOf, oneOf, or $ref).",
+  "actions": {
+    "get_delivery_quote": {
+      "type": "object",
+      "properties": {
+        "pickup": { "type": "string", "description": "Restaurant pickup location label (e.g., Little Oven - Downtown)" },
+        "dropoff": { "type": "string", "description": "Dropoff service zone or neighborhood only (no street address or PII)" },
+        "ready_at": { "type": "string", "description": "ISO-8601 UTC timestamp when food is ready for pickup" },
+        "window": { "type": "string", "description": "Target delivery window ISO-8601 UTC timestamp" },
+        "items": {
+          "type": "array",
+          "description": "Items to deliver: array of { name, qty }",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "qty": { "type": "integer" }
+            },
+            "required": ["name", "qty"]
+          }
+        },
+        "notes": { "type": "string", "description": "Optional non-PII handling notes (max 120 chars)" }
+      },
+      "required": ["pickup", "dropoff", "ready_at", "window", "items"]
+    },
+    "request_delivery": {
+      "type": "object",
+      "properties": {
+        "client_order_id": { "type": "string", "description": "Caller-generated UUID v4 idempotency and reconciliation key" },
+        "quote_ref": { "type": "string", "description": "Unexpired quote_ref from get_delivery_quote" },
+        "expected_price_minor": { "type": "integer", "description": "Quoted price in integer minor units (e.g., 799 for $7.99)" },
+        "currency": { "type": "string", "description": "ISO-4217 3-letter currency code (e.g., USD)" },
+        "pickup": { "type": "string", "description": "Restaurant pickup location label" },
+        "dropoff_zone": { "type": "string", "description": "Dropoff zone or neighborhood only (never street address)" },
+        "contact_mode": { "type": "string", "description": "Must be visitor-types-in-window" },
+        "items": {
+          "type": "array",
+          "description": "Items to deliver: array of { name, qty }",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "qty": { "type": "integer" }
+            },
+            "required": ["name", "qty"]
+          }
+        }
+      },
+      "required": [
+        "client_order_id",
+        "quote_ref",
+        "expected_price_minor",
+        "currency",
+        "pickup",
+        "dropoff_zone",
+        "contact_mode",
+        "items"
+      ]
+    },
+    "get_delivery_status": {
+      "type": "object",
+      "properties": {
+        "order_ref": { "type": "string", "description": "Courier order reference" },
+        "client_order_id": { "type": "string", "description": "Caller-generated UUID v4" }
+      },
+      "required": []
+    },
+    "cancel_delivery": {
+      "type": "object",
+      "properties": {
+        "order_ref": { "type": "string", "description": "Courier order reference to cancel" },
+        "client_order_id": { "type": "string", "description": "Caller-generated UUID v4" }
+      },
+      "required": ["order_ref"]
+    }
+  }
+}
+

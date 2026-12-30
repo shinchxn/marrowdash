@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "kestrel",
+      "front_man": "kestrel_dispatch",
+      "aliases": [
+        "kestrel",
+        "kestrel_dispatch"
+      ],
+      "url": "kestrel"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,59 @@
+=== Kestrel Express (https://marrowdash-kestrel-express.pages.dev/kestrel) ===
+Partner network: https://marrowdash-kestrel-express.pages.dev/kestrel
+Caller origin: https://marrowdash-little-oven.pages.dev
+Read: https://marrowdash-kestrel-express.pages.dev/agent-manifest.json (200)
+Read: https://marrowdash-kestrel-express.pages.dev/kestrel.network.json (200)
+Read: https://marrowdash-kestrel-express.pages.dev/links.json (200)
+Read: https://marrowdash-kestrel-express.pages.dev/bridge/action-bridge (200)
+Read: https://marrowdash-kestrel-express.pages.dev/runtime/action-bridge.js (200)
+Read: https://marrowdash-kestrel-express.pages.dev/bridge/agent-manifest.json (200)
+Read: https://marrowdash-kestrel-express.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://marrowdash-kestrel-express.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins and are in the partner's actions.agentTools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the dispatch assistant on Kestrel Express ($4.99 base + $1.50/item in Zone-A, Zone-B, Zone-C). Do not call render_cruse."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - kestrel_dispatch (front agent): model alibaba/qwen3.8-flash, max_steps 3
+      nothing beyond the partner's own agents
+  - tariff_calculator: model alibaba/qwen3.8-flash, max_steps 3
+      nothing beyond the partner's own agents
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://marrowdash-kestrel-express.pages.dev"
+  tools of the calling agent: "https://marrowdash-kestrel-express.pages.dev/kestrel"
+  link_labels in the .hocon: "https://marrowdash-kestrel-express.pages.dev/kestrel": "Kestrel Express Dispatch" (suggested; write your own)
+  Tool name the model sees: kestrel
+
+WARNING: The bridge page at https://marrowdash-kestrel-express.pages.dev/bridge/action-bridge.html redirects to https://marrowdash-kestrel-express.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://marrowdash-kestrel-express.pages.dev/kestrel can be called from https://marrowdash-little-oven.pages.dev.
+
+=== Pelicar Deliveries (https://marrowdash-pelicar-deliveries.pages.dev/pelicar) ===
+Partner network: https://marrowdash-pelicar-deliveries.pages.dev/pelicar
+Caller origin: https://marrowdash-little-oven.pages.dev
+Read: https://marrowdash-pelicar-deliveries.pages.dev/agent-manifest.json (200)
+Read: https://marrowdash-pelicar-deliveries.pages.dev/pelicar.network.json (200)
+Read: https://marrowdash-pelicar-deliveries.pages.dev/links.json (200)
+Read: https://marrowdash-pelicar-deliveries.pages.dev/bridge/action-bridge (200)
+Read: https://marrowdash-pelicar-deliveries.pages.dev/runtime/action-bridge.js (200)
+Read: https://marrowdash-pelicar-deliveries.pages.dev/bridge/agent-manifest.json (200)
+Read: https://marrowdash-pelicar-deliveries.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://marrowdash-pelicar-deliveries.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins and are in the partner's actions.agentTools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the dispatch supervisor on Pelicar Deliveries (eco cargo bike courier covering Zone-A, Zone-B, Zone-C). Do not call render_cruse."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - pelicar_dispatch (front agent): model alibaba/qwen3.8-flash, max_steps 3
+      nothing beyond the partner's own agents
+  - zone_pricing_specialist: model alibaba/qwen3.8-flash, max_steps 3
+      nothing beyond the partner's own agents
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://marrowdash-pelicar-deliveries.pages.dev"
+  tools of the calling agent: "https://marrowdash-pelicar-deliveries.pages.dev/pelicar"
+  link_labels in the .hocon: "https://marrowdash-pelicar-deliveries.pages.dev/pelicar": "Pelicar Deliveries Dispatch" (suggested; write your own)
+  Tool name the model sees: pelicar
+
+WARNING: The bridge page at https://marrowdash-pelicar-deliveries.pages.dev/bridge/action-bridge.html redirects to https://marrowdash-pelicar-deliveries.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://marrowdash-pelicar-deliveries.pages.dev/pelicar can be called from https://marrowdash-little-oven.pages.dev.

@@ -1,0 +1,44 @@
+name: Nightly 3-Origin CORS & Partner Smoke
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+    inputs:
+      little_oven_url:
+        description: "Published HTTPS URL for little-oven (optional)"
+        required: false
+        default: ""
+      kestrel_url:
+        description: "Published HTTPS URL for kestrel-express (optional)"
+        required: false
+        default: ""
+      pelicar_url:
+        description: "Published HTTPS URL for pelicar-deliveries (optional)"
+        required: false
+        default: ""
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify L8 Runtime Integrity & Secret Hygiene
+        run: |
+          node scripts/check_runtime_integrity.mjs
+          node scripts/check_no_secrets.mjs
+
+      - name: Run 3-Origin Conformance & Partner CORS Smoke
+        env:
+          LITTLE_OVEN_URL: ${{ inputs.little_oven_url || vars.LITTLE_OVEN_URL }}
+          KESTREL_URL: ${{ inputs.kestrel_url || vars.KESTREL_URL }}
+          PELICAR_URL: ${{ inputs.pelicar_url || vars.PELICAR_URL }}
+        run: node scripts/run_conformance_checks.mjs --skip-write-docs
+
