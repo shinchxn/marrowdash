@@ -198,6 +198,12 @@ sequenceDiagram
 | **Check 6:** Private-context (`sly_data`) absence / redaction | `[CONFIRMED]` | `redactSlyData` in remote traces + zero PII in bridge args (`C10`/`C11`) + new adversarial negative test. |
 | **Check 7:** Invalid network, over-budget, and denied origin fail closed visibly | `[CONFIRMED]` | `L6` (duplicate skip), `L7`/`L10` (denied peer), `L9` (invalid network) + adversarial suite (`0` failures). |
 
-### 9.3 Unresolved External Protocol Questions
+### 9.3 Four-Layer Verification & Contract Testing Integration
+1. **Layer 1 — Stage One Conformance (`/docs/conformance/`):** Scripted MVP Profile §6 checks + `build_network.mjs --check` + `check_partner.mjs`.
+2. **Layer 2 — Consumer-Driven Contract & Adversarial Suites (`node --test`):** Borrowed `tests/linking/linking.test.mjs` (`L1–L11`), cross-provider golden fixtures (`CT-01`–`CT-10` proving `kestrel-express` and `pelicar-deliveries` match the same canonical v1 schemas), backward-compatibility tests (`CT-02`), and adversarial payload tests (`CT-03`, `CT-06`, `CT-08`, `CT-09`).
+3. **Layer 3 — Live Cross-Host Chrome (`C1–C11`):** Executed across 3 distinct hostnames verifying iframe reads, write-window PII isolation, and zero key headers.
+4. **Layer 4 — Unaffiliated External Peer:** Live cross-origin read call with at least one community website from `docs/agentic_websites.md`.
+
+### 9.4 Unresolved External Protocol Questions
 * **GitHub Discussion #54 (Unanswered):** Formal organizer confirmation on 0.2 vs. 0.3 Stage One checks, extra metadata files (`/.well-known/agent-card.json`), and official validator release.
 * **GitHub Discussion #44 (Unanswered):** Authoritative validation entry point for `link_slots` (MarrowDash uses static `links.json` validated by `build_network.mjs --check` to avoid this discrepancy).
